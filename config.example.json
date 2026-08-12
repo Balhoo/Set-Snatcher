@@ -1,0 +1,12 @@
+{
+  "format": "WAV",
+  "keep_original": false,
+  "dj_rules": true,
+  "cookies_path": "",
+  "dest_folder": "",
+  "delay": 15,
+  "embed_metadata": true,
+  "search_source": "YouTube Music",
+  "mix_priority": "Ambas",
+  "apply_priority_to": "Ambos"
+}

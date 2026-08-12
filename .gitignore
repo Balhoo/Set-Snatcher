@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Builds
+build/
+dist/
+*.spec
+
+# Downloaded tools (installed locally by scripts/setup.ps1)
+assets/yt-dlp.exe
+assets/ffmpeg/
+
+# User data and potentially sensitive files
+local-data/
+archive/
+config.json
+cookies*.txt
+*.cookies.txt
+logs/
+CSV Exports/
+*.log
+*.csv
+
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
