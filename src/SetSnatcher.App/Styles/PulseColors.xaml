@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Color x:Key="PulseColorCanvas">#090C13</Color>
+    <Color x:Key="PulseColorSurface1">#0E1420</Color>
+    <Color x:Key="PulseColorSurface2">#121925</Color>
+    <Color x:Key="PulseColorSurface3">#172131</Color>
+    <Color x:Key="PulseColorStroke">#2B3545</Color>
+    <Color x:Key="PulseColorTextPrimary">#F3F5F7</Color>
+    <Color x:Key="PulseColorTextSecondary">#9AA4B2</Color>
+    <Color x:Key="PulseColorActionPrimary">#8B5CF6</Color>
+    <Color x:Key="PulseColorActionPrimaryHover">#9D74F7</Color>
+    <Color x:Key="PulseColorActionPrimaryPressed">#7548DC</Color>
+    <Color x:Key="PulseColorDataProgress">#22C7E8</Color>
+    <Color x:Key="PulseColorStatusSuccess">#36D68A</Color>
+    <Color x:Key="PulseColorStatusWarning">#F4B860</Color>
+    <Color x:Key="PulseColorStatusError">#FF665C</Color>
+
+    <SolidColorBrush x:Key="PulseBrushCanvas" Color="{StaticResource PulseColorCanvas}" />
+    <SolidColorBrush x:Key="PulseBrushSurface1" Color="{StaticResource PulseColorSurface1}" />
+    <SolidColorBrush x:Key="PulseBrushSurface2" Color="{StaticResource PulseColorSurface2}" />
+    <SolidColorBrush x:Key="PulseBrushSurface3" Color="{StaticResource PulseColorSurface3}" />
+    <SolidColorBrush x:Key="PulseBrushStroke" Color="{StaticResource PulseColorStroke}" />
+    <SolidColorBrush x:Key="PulseBrushTextPrimary" Color="{StaticResource PulseColorTextPrimary}" />
+    <SolidColorBrush x:Key="PulseBrushTextSecondary" Color="{StaticResource PulseColorTextSecondary}" />
+    <SolidColorBrush x:Key="PulseBrushActionPrimary" Color="{StaticResource PulseColorActionPrimary}" />
+    <SolidColorBrush x:Key="PulseBrushActionPrimaryHover" Color="{StaticResource PulseColorActionPrimaryHover}" />
+    <SolidColorBrush x:Key="PulseBrushActionPrimaryPressed" Color="{StaticResource PulseColorActionPrimaryPressed}" />
+    <SolidColorBrush x:Key="PulseBrushDataProgress" Color="{StaticResource PulseColorDataProgress}" />
+    <SolidColorBrush x:Key="PulseBrushStatusSuccess" Color="{StaticResource PulseColorStatusSuccess}" />
+    <SolidColorBrush x:Key="PulseBrushStatusWarning" Color="{StaticResource PulseColorStatusWarning}" />
+    <SolidColorBrush x:Key="PulseBrushStatusError" Color="{StaticResource PulseColorStatusError}" />
+
+    <SolidColorBrush x:Key="PulseBrushSelection" Color="#2D204E" />
+    <SolidColorBrush x:Key="PulseBrushSuccessSurface" Color="#123729" />
+    <SolidColorBrush x:Key="PulseBrushWarningSurface" Color="#3A2B12" />
+    <SolidColorBrush x:Key="PulseBrushErrorSurface" Color="#3B181C" />
+    <SolidColorBrush x:Key="PulseBrushInfoSurface" Color="#102A3B" />
+</ResourceDictionary>

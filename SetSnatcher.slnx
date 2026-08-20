@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SetSnatcher.App/SetSnatcher.App.csproj" />
+    <Project Path="src/SetSnatcher.Core/SetSnatcher.Core.csproj" />
+    <Project Path="src/SetSnatcher.Infrastructure/SetSnatcher.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SetSnatcher.Core.Tests/SetSnatcher.Core.Tests.csproj" />
+    <Project Path="tests/SetSnatcher.Infrastructure.Tests/SetSnatcher.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

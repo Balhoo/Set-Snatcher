@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SetSnatcher_App.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Background="{StaticResource PulseBrushCanvas}"
+    mc:Ignorable="d">
+
+    <Grid>
+        <NavigationView
+            x:Name="ShellNavigation"
+            AlwaysShowHeader="False"
+            Background="{StaticResource PulseBrushCanvas}"
+            CompactModeThresholdWidth="960"
+            CompactPaneLength="48"
+            ExpandedModeThresholdWidth="1160"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsSettingsVisible="False"
+            IsTitleBarAutoPaddingEnabled="False"
+            OpenPaneLength="208"
+            PaneDisplayMode="Left"
+            SelectionChanged="ShellNavigation_SelectionChanged">
+
+            <NavigationView.PaneHeader>
+                <TextBlock Margin="16,20,0,12" Style="{StaticResource PulseSectionLabelTextStyle}" Text="SESIÓN" />
+            </NavigationView.PaneHeader>
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="QueueNavigationItem" Content="Cola" IsSelected="True" Tag="queue">
+                    <NavigationViewItem.Icon><FontIcon FontSize="18" Glyph="&#xE142;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Importar CSV" Tag="csv">
+                    <NavigationViewItem.Icon><FontIcon FontSize="18" Glyph="&#xE8B7;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Historial" Tag="history">
+                    <NavigationViewItem.Icon><FontIcon FontSize="18" Glyph="&#xE81C;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="Configuración" Tag="settings">
+                    <NavigationViewItem.Icon><FontIcon FontSize="18" Glyph="&#xE713;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Ayuda" Tag="help">
+                    <NavigationViewItem.Icon><FontIcon FontSize="18" Glyph="&#xE897;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Grid Background="{StaticResource PulseBrushCanvas}">
+                <Grid x:Name="QueueView">
+                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <Grid Padding="24,24,24,20">
+                        <Grid x:Name="QueueEmptyState">
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Padding="10,6" Background="{StaticResource PulseBrushSuccessSurface}" CornerRadius="16">
+                                <TextBlock Style="{StaticResource PulseCaptionTextStyle}" Foreground="{StaticResource PulseBrushStatusSuccess}" Text="●  yt-dlp y FFmpeg listos" />
+                            </Border>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+                                <FontIcon FontSize="92" Foreground="{StaticResource PulseBrushTextSecondary}" Glyph="&#xE142;" />
+                                <TextBlock HorizontalAlignment="Center" Style="{StaticResource PulseTitleTextStyle}" Text="Prepara tu primer set" />
+                                <TextBlock HorizontalAlignment="Center" Style="{StaticResource PulseBodyTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="Pega un enlace, importa un CSV o busca una pista para empezar." />
+                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                                    <Button Style="{StaticResource PulsePrimaryButtonStyle}" Click="ShowPrepared_Click" Content="Añadir enlace" />
+                                    <Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="OpenCsv_Click" Content="Importar CSV" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid x:Name="QueuePreparedState" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="16" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="16" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Style="{StaticResource PulseDisplayTextStyle}" Text="Preparar set" />
+                                    <TextBlock Style="{StaticResource PulseBodyTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="Añade playlists; cada canción se descarga en cuanto queda identificada." />
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Padding="10,6" Background="{StaticResource PulseBrushSuccessSurface}" CornerRadius="16">
+                                    <TextBlock Style="{StaticResource PulseCaptionTextStyle}" Foreground="{StaticResource PulseBrushStatusSuccess}" Text="●  yt-dlp y FFmpeg listos" />
+                                </Border>
+                            </Grid>
+                            <Border Grid.Row="2" Style="{StaticResource PulseCardStyle}">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="SourceInput" Style="{StaticResource PulseTextBoxStyle}" PlaceholderText="Pega un enlace, playlist o búsqueda" />
+                                        <Button x:Name="AnalyzeButton" Grid.Column="1" Style="{StaticResource PulsePrimaryButtonStyle}" Click="Analyze_Click" Content="Agregar" />
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Border Padding="12,7" Background="{StaticResource PulseBrushSurface2}" BorderBrush="{StaticResource PulseBrushStroke}" BorderThickness="1" CornerRadius="6"><TextBlock x:Name="SourceRoutingText" VerticalAlignment="Center" Style="{StaticResource PulseCaptionTextStyle}" Text="Origen automático" /></Border>
+                                        <ComboBox x:Name="SessionFormatComboBox" Width="118" Style="{StaticResource PulseComboBoxStyle}" SelectedIndex="0" SelectionChanged="SessionFormat_SelectionChanged">
+                                            <ComboBoxItem Tag="Wav" Content="WAV" /><ComboBoxItem Tag="Aiff" Content="AIFF" /><ComboBoxItem Tag="Flac" Content="FLAC" /><ComboBoxItem Tag="Mp3" Content="MP3" /><ComboBoxItem Tag="AacM4a" Content="AAC/M4A" />
+                                        </ComboBox>
+                                        <ToggleSwitch x:Name="SessionMetadataToggle" Header="Metadatos" IsOn="True" Toggled="SessionMetadataToggle_Toggled" />
+                                    </StackPanel>
+                                    <StackPanel x:Name="PendingPlaylistsSection" Visibility="Collapsed" Margin="0,4,0,0" Spacing="8">
+                                        <Grid><TextBlock VerticalAlignment="Center" Style="{StaticResource PulseSubtitleTextStyle}" Text="Playlists agregadas" /><StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8"><Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="IdentifySelectedPlaylists_Click" Content="Identificar y descargar seleccionadas" /><Button Style="{StaticResource PulsePrimaryButtonStyle}" Click="PrepareAllPlaylists_Click" Content="Descargar todas" /></StackPanel></Grid>
+                                        <ItemsControl ItemsSource="{x:Bind PendingPlaylists, Mode=OneWay}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Margin="0,0,0,8" Padding="12" Background="{StaticResource PulseBrushSurface1}" BorderBrush="{StaticResource PulseBrushStroke}" BorderThickness="1" CornerRadius="8">
+                                                        <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="40" /><ColumnDefinition /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><CheckBox VerticalAlignment="Center" IsChecked="{Binding IsSelected, Mode=TwoWay}" /><Border Grid.Column="1" Width="40" Height="40" Background="{StaticResource PulseBrushSelection}" CornerRadius="7"><FontIcon Foreground="{StaticResource PulseBrushActionPrimary}" Glyph="&#xE142;" /></Border><StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3"><TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="{Binding Detail}" /></StackPanel><Button Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource PulseSecondaryButtonStyle}" Click="IdentifyPendingPlaylist_Click" IsEnabled="{Binding CanIdentify}" Content="{Binding ActionText}" /><Button Grid.Column="4" VerticalAlignment="Center" Style="{StaticResource PulseIconButtonStyle}" Click="RemovePendingPlaylist_Click" ToolTipService.ToolTip="Quitar playlist"><FontIcon FontSize="14" Glyph="&#xE711;" /></Button></Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Grid Grid.Row="4" Margin="4,0">
+                                <TextBlock Style="{StaticResource PulseBodyTextStyle}" Text="Pistas preparadas" />
+                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="40">
+                                    <TextBlock Style="{StaticResource PulseSectionLabelTextStyle}" Text="FORMATO" />
+                                    <TextBlock Width="80" Style="{StaticResource PulseSectionLabelTextStyle}" Text="ESTADO" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Grid.Row="5" Margin="0,10,0,16" Spacing="10">
+                            <Border x:Name="DemoTrackList" Style="{StaticResource PulseCardStyle}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                                    <TextBlock x:Name="QueuePlaceholderTitle" Style="{StaticResource PulseSubtitleTextStyle}" Text="Agrega enlaces para preparar la cola" />
+                                    <TextBlock x:Name="QueuePlaceholderDetail" Style="{StaticResource PulseCaptionTextStyle}" Text="Los resultados aparecerán aquí antes de iniciar las descargas." />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl x:Name="PlaylistGroupsList" Visibility="Collapsed" ItemsSource="{x:Bind PlaylistGroups, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Expander IsExpanded="True" HorizontalAlignment="Stretch" Background="{StaticResource PulseBrushSurface2}" BorderBrush="{StaticResource PulseBrushStroke}" BorderThickness="1" CornerRadius="8">
+                                            <Expander.Header>
+                                                <Grid MinWidth="620" Padding="4,6" ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                    <StackPanel Spacing="3"><TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="{Binding Source}" /></StackPanel>
+                                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource PulseCaptionTextStyle}" Foreground="{StaticResource PulseBrushDataProgress}" Text="{Binding Status}" />
+                                                    <Button Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource PulseSecondaryButtonStyle}" Content="Reintentar pendientes" IsEnabled="{Binding HasRetryableTracks}" Tag="{Binding}" Click="RetryPlaylistIdentification_Click" />
+                                                </Grid>
+                                            </Expander.Header>
+                                            <ListView MaxHeight="480" ItemsSource="{Binding Tracks}" SelectionMode="None" Background="Transparent">
+                                                <ListView.ItemContainerStyle><Style TargetType="ListViewItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Padding" Value="0" /><Setter Property="Margin" Value="0" /></Style></ListView.ItemContainerStyle>
+                                                <ListView.ItemTemplate><DataTemplate><Border Style="{StaticResource PulseTrackRowStyle}"><Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition /><ColumnDefinition Width="74" /><ColumnDefinition Width="100" /></Grid.ColumnDefinitions><Border Width="36" Height="36" Background="{StaticResource PulseBrushSelection}" CornerRadius="6"><FontIcon Foreground="{StaticResource PulseBrushActionPrimary}" Glyph="&#xE8D6;" /></Border><StackPanel Grid.Column="1" Spacing="3"><TextBlock Style="{StaticResource PulseBodyTextStyle}" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" Text="{Binding Metadata}" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" Foreground="{StaticResource PulseBrushDataProgress}" Text="{Binding ProgressDetail}" TextTrimming="CharacterEllipsis" /><ProgressBar Height="3" Value="{Binding Progress}" Foreground="{StaticResource PulseBrushDataProgress}" /></StackPanel><TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource PulseBodyTextStyle}" Text="{Binding Format}" /><TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource PulseBodyTextStyle}" Text="{Binding State}" /></Grid></Border></DataTemplate></ListView.ItemTemplate>
+                                            </ListView>
+                                        </Expander>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ListView x:Name="AnalyzedTrackList" Visibility="Collapsed" ItemsSource="{x:Bind LooseTracks, Mode=OneWay}" SelectionMode="None" Background="Transparent">
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Padding" Value="0" /><Setter Property="Margin" Value="0" /></Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource PulseTrackRowStyle}">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition /><ColumnDefinition Width="74" /><ColumnDefinition Width="100" /></Grid.ColumnDefinitions>
+                                                <Border Width="36" Height="36" Background="{StaticResource PulseBrushSelection}" CornerRadius="6"><FontIcon Foreground="{StaticResource PulseBrushActionPrimary}" Glyph="&#xE8D6;" /></Border>
+                                                <StackPanel Grid.Column="1" Spacing="3"><TextBlock Style="{StaticResource PulseBodyTextStyle}" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" Text="{Binding Metadata}" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" Foreground="{StaticResource PulseBrushDataProgress}" Text="{Binding ProgressDetail}" TextTrimming="CharacterEllipsis" /><ProgressBar Height="3" Value="{Binding Progress}" Foreground="{StaticResource PulseBrushDataProgress}" /></StackPanel>
+                                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource PulseBodyTextStyle}" Text="{Binding Format}" />
+                                                <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource PulseBodyTextStyle}" Text="{Binding State}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid x:Name="QueueRunningState" Visibility="Collapsed">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="16" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid>
+                                <StackPanel Spacing="4"><TextBlock x:Name="RunningTitleText" Style="{StaticResource PulseDisplayTextStyle}" Text="Descargando" /><TextBlock Style="{StaticResource PulseBodyTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="Descargas y conversiones en curso." /></StackPanel>
+                            </Grid>
+                            <ListView Grid.Row="2" ItemsSource="{x:Bind Tracks, Mode=OneWay}" SelectionMode="None" Background="{StaticResource PulseBrushSurface1}" BorderBrush="{StaticResource PulseBrushStroke}" BorderThickness="1" CornerRadius="8">
+                                <ListView.ItemContainerStyle><Style TargetType="ListViewItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Padding" Value="0" /><Setter Property="Margin" Value="0" /></Style></ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate><DataTemplate><Border Style="{StaticResource PulseTrackRowStyle}" MinHeight="92"><Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="36" /><ColumnDefinition /><ColumnDefinition Width="74" /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions><Border Width="36" Height="36" Background="{StaticResource PulseBrushSelection}" CornerRadius="6"><FontIcon Foreground="{StaticResource PulseBrushActionPrimary}" Glyph="&#xE8D6;" /></Border><StackPanel Grid.Column="1" Spacing="3"><TextBlock Style="{StaticResource PulseBodyTextStyle}" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" Text="{Binding ProgressDetail}" TextTrimming="CharacterEllipsis" /><ProgressBar Margin="0,6,0,0" Height="4" Value="{Binding Progress}" Foreground="{StaticResource PulseBrushDataProgress}" /></StackPanel><TextBlock Grid.Column="2" Style="{StaticResource PulseBodyTextStyle}" Text="{Binding Format}" /><TextBlock Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource PulseBodyTextStyle}" Text="{Binding State}" /></Grid></Border></DataTemplate></ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
+                    </Grid>
+                    </ScrollViewer>
+                    <Border x:Name="QueueActionBar" Grid.Row="1" Visibility="Collapsed" Padding="24,12" Background="{StaticResource PulseBrushSurface1}" BorderBrush="{StaticResource PulseBrushStroke}" BorderThickness="0,1,0,0">
+                        <Grid>
+                            <TextBlock x:Name="QueueFooterStatusText" VerticalAlignment="Center" Style="{StaticResource PulseCaptionTextStyle}" />
+                            <StackPanel x:Name="PreparedActions" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8"><Button x:Name="StartDownloadsButton" IsEnabled="False" Style="{StaticResource PulsePrimaryButtonStyle}" Click="StartDownloads_Click" Content="Iniciar descargas" /></StackPanel>
+                            <StackPanel x:Name="RunningActions" Visibility="Collapsed" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8"><Button x:Name="PauseButton" Style="{StaticResource PulseSecondaryButtonStyle}" Click="Pause_Click" Content="Pausar" /><Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="Cancel_Click" Content="Cancelar" /></StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <ScrollViewer x:Name="CsvView" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="24" Spacing="16">
+                        <StackPanel Spacing="4"><TextBlock Style="{StaticResource PulseDisplayTextStyle}" Text="Importar CSV" /><TextBlock Style="{StaticResource PulseBodyTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="Añade varias pistas desde un archivo o exporta una playlist desde Spotify." /></StackPanel>
+                        <Border Style="{StaticResource PulseCardStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Border Width="44" Height="44" VerticalAlignment="Center" Background="{StaticResource PulseBrushSelection}" CornerRadius="8"><FontIcon Foreground="{StaticResource PulseBrushActionPrimary}" Glyph="&#xE774;" /></Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3"><TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="Exportar una playlist con Exportify" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" TextWrapping="Wrap" Text="Exportify se abrirá en tu navegador. Exporta el CSV y vuelve aquí para importarlo; Set Snatcher no recibe tus credenciales de Spotify." /></StackPanel>
+                                <Button Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource PulsePrimaryButtonStyle}" Click="OpenExportify_Click" Content="Abrir Exportify" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="CsvDropZone" Height="194" Style="{StaticResource PulseCardStyle}" AllowDrop="True" DragOver="CsvDropZone_DragOver" Drop="CsvDropZone_Drop">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"><FontIcon FontSize="42" Foreground="{StaticResource PulseBrushTextSecondary}" Glyph="&#xE8B7;" /><TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="Arrastra un CSV aquí" /><TextBlock Style="{StaticResource PulseCaptionTextStyle}" Text="o selecciónalo desde tu equipo · La importación no inicia descargas automáticamente." /><Button Margin="0,6,0,0" Style="{StaticResource PulseSecondaryButtonStyle}" Click="BrowseCsv_Click" Content="Examinar archivos" /></StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource PulseCardStyle}"><StackPanel Spacing="12"><TextBlock x:Name="CsvFileNameText" Style="{StaticResource PulseSubtitleTextStyle}" Text="Ningún archivo seleccionado" /><StackPanel x:Name="CsvSummary" Visibility="Collapsed" Orientation="Horizontal" Spacing="16"><TextBlock x:Name="CsvValidText" Foreground="{StaticResource PulseBrushStatusSuccess}" /><TextBlock x:Name="CsvReviewText" Foreground="{StaticResource PulseBrushStatusWarning}" /></StackPanel><ListView x:Name="CsvPreviewList" MaxHeight="300" ItemsSource="{x:Bind CsvRows, Mode=OneWay}" Visibility="Collapsed" SelectionMode="None"><ListView.ItemTemplate><DataTemplate><Grid Padding="4,8" ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="140" /><ColumnDefinition /><ColumnDefinition Width="160" /><ColumnDefinition Width="180" /></Grid.ColumnDefinitions><TextBlock Text="{Binding Artist}" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="2" Text="{Binding Url}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource PulseBrushTextSecondary}" /><TextBlock Grid.Column="3" Text="{Binding Status}" TextTrimming="CharacterEllipsis" /></Grid></DataTemplate></ListView.ItemTemplate></ListView><InfoBar IsOpen="True" IsClosable="False" Severity="Informational" Message="Revisa las filas marcadas antes de continuar." /><StackPanel x:Name="CsvActions" Visibility="Collapsed" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8"><Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="ClearCsv_Click" Content="Cancelar" /><Button x:Name="AddCsvTracksButton" Style="{StaticResource PulsePrimaryButtonStyle}" Click="AddCsvTracks_Click" /></StackPanel></StackPanel></Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="HistoryView" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="24" Spacing="16"><StackPanel Spacing="4"><TextBlock Style="{StaticResource PulseDisplayTextStyle}" Text="Historial" /><TextBlock Style="{StaticResource PulseBodyTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="Consulta y reutiliza sesiones anteriores." /></StackPanel><Border Style="{StaticResource PulseCardStyle}"><StackPanel HorizontalAlignment="Center" Padding="24" Spacing="12"><FontIcon FontSize="48" Foreground="{StaticResource PulseBrushTextSecondary}" Glyph="&#xE81C;" /><TextBlock Style="{StaticResource PulseTitleTextStyle}" Text="Historial después del MVP" /><TextBlock MaxWidth="520" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource PulseBodyTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="La persistencia avanzada se activará después de estabilizar el flujo principal." /></StackPanel></Border></StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="24" Spacing="16">
+                        <StackPanel Spacing="4"><TextBlock Style="{StaticResource PulseDisplayTextStyle}" Text="Configuración" /><TextBlock Style="{StaticResource PulseBodyTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="Ajusta descargas, conversión y metadatos." /></StackPanel>
+                        <InfoBar x:Name="SettingsInfoBar" IsOpen="True" IsClosable="False" Severity="Informational" Message="Los cambios se aplicarán a las próximas descargas." />
+                        <Grid ColumnSpacing="14" RowSpacing="14">
+                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Border Style="{StaticResource PulseCardStyle}">
+                                <StackPanel Spacing="12">
+                                    <Grid><TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="Herramientas" /><Button x:Name="CheckUpdatesButton" HorizontalAlignment="Right" Style="{StaticResource PulseSecondaryButtonStyle}" Click="CheckUpdates_Click" Content="Buscar actualizaciones" /></Grid>
+                                    <TextBlock Style="{StaticResource PulseBodyTextStyle}" Text="yt-dlp" />
+                                    <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="YtDlpPathTextBox" Style="{StaticResource PulseTextBoxStyle}" IsReadOnly="True" /><Button Grid.Column="1" Style="{StaticResource PulseSecondaryButtonStyle}" Click="CheckTools_Click" Content="Comprobar" /></Grid>
+                                    <TextBlock x:Name="YtDlpStatusText" Foreground="{StaticResource PulseBrushStatusSuccess}" />
+                                    <TextBlock x:Name="YtDlpUpdateText" Style="{StaticResource PulseCaptionTextStyle}" Text="Actualizaciones no comprobadas." />
+                                    <TextBlock Style="{StaticResource PulseBodyTextStyle}" Text="FFmpeg" />
+                                    <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="FfmpegPathTextBox" Style="{StaticResource PulseTextBoxStyle}" IsReadOnly="True" /><Button Grid.Column="1" Style="{StaticResource PulseSecondaryButtonStyle}" Click="CheckTools_Click" Content="Comprobar" /></Grid>
+                                    <TextBlock x:Name="FfmpegStatusText" Foreground="{StaticResource PulseBrushStatusSuccess}" />
+                                    <TextBlock x:Name="FfmpegUpdateText" Style="{StaticResource PulseCaptionTextStyle}" Text="Actualizaciones no comprobadas." />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource PulseCardStyle}">
+                                <StackPanel Spacing="12">
+                                    <TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="Descargas" />
+                                    <TextBlock Style="{StaticResource PulseBodyTextStyle}" Text="Carpeta de salida" />
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="DestinationFolderTextBox" Style="{StaticResource PulseTextBoxStyle}" LostFocus="DestinationFolderTextBox_LostFocus" />
+                                        <Button Grid.Column="1" Style="{StaticResource PulseSecondaryButtonStyle}" Click="BrowseDestinationFolder_Click" Content="Examinar" />
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource PulseCaptionTextStyle}" TextWrapping="Wrap" Text="Procesamiento secuencial: se descarga una canción a la vez para reducir bloqueos de los servicios." />
+                                    <ToggleSwitch x:Name="CreateSessionFolderToggle" Header="Crear carpeta por sesión" IsOn="True" Toggled="PersistentToggle_Toggled" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Row="1" Style="{StaticResource PulseCardStyle}"><StackPanel Spacing="12"><TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="Conversión de audio" /><TextBlock Style="{StaticResource PulseBodyTextStyle}" Text="Formato predeterminado" /><ComboBox x:Name="DefaultFormatComboBox" Style="{StaticResource PulseComboBoxStyle}" SelectedIndex="0" SelectionChanged="DefaultFormatComboBox_SelectionChanged"><ComboBoxItem Tag="Wav" Content="WAV" /><ComboBoxItem Tag="Aiff" Content="AIFF" /><ComboBoxItem Tag="Flac" Content="FLAC" /><ComboBoxItem Tag="Mp3" Content="MP3" /><ComboBoxItem Tag="AacM4a" Content="AAC/M4A" /></ComboBox><ToggleSwitch x:Name="NormalizeVolumeToggle" Header="Normalizar volumen" Toggled="PersistentToggle_Toggled" /><ToggleSwitch x:Name="KeepOriginalToggle" Header="Conservar archivo original" Toggled="PersistentToggle_Toggled" /></StackPanel></Border>
+                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource PulseCardStyle}"><StackPanel Spacing="12"><TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="Metadatos" /><ToggleSwitch x:Name="EmbedMetadataToggle" Header="Completar artista y título" IsOn="True" Toggled="PersistentToggle_Toggled" /><ToggleSwitch x:Name="EmbedArtworkToggle" Header="Incrustar portada cuando esté disponible" IsOn="True" Toggled="PersistentToggle_Toggled" /><InfoBar Margin="0,12,0,0" IsOpen="True" IsClosable="False" Severity="Informational" Message="Las reglas DJ se definirán en una fase posterior." /></StackPanel></Border>
+                        </Grid>
+                        <Border Style="{StaticResource PulseCardStyle}">
+                            <StackPanel Spacing="10">
+                                 <TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="Cookies de autenticación" />
+                                 <TextBlock Style="{StaticResource PulseCaptionTextStyle}" TextWrapping="Wrap" Text="Selecciona un archivo Netscape cookies.txt para SoundCloud u otras fuentes que requieran tu sesión local. Su contenido nunca se muestra ni se registra." />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource PulseCaptionTextStyle}" Text="¿No tienes cookies.txt?" />
+                                    <Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="OpenChromiumCookieExtension_Click" Content="Extensión para Chrome / Edge" />
+                                    <Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="OpenFirefoxCookieExtension_Click" Content="Extensión para Firefox" />
+                                </StackPanel>
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CookiesPathTextBox" Style="{StaticResource PulseTextBoxStyle}" IsReadOnly="True" PlaceholderText="Ningún archivo seleccionado" />
+                                    <Button Grid.Column="1" Style="{StaticResource PulseSecondaryButtonStyle}" Click="BrowseCookies_Click" Content="Seleccionar" />
+                                    <Button Grid.Column="2" Style="{StaticResource PulseSecondaryButtonStyle}" Click="PasteCookies_Click" Content="Pegar cookies" />
+                                    <Button x:Name="ClearCookiesButton" Grid.Column="3" Style="{StaticResource PulseIconButtonStyle}" Click="ClearCookies_Click" ToolTipService.ToolTip="Quitar archivo" IsEnabled="False"><FontIcon FontSize="14" Glyph="&#xE711;" /></Button>
+                                </Grid>
+                                <TextBlock x:Name="CookiesStatusText" Style="{StaticResource PulseCaptionTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="No se usarán cookies." />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8"><Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="ResetSettings_Click" Content="Restablecer" /><Button Style="{StaticResource PulsePrimaryButtonStyle}" Click="SaveSettings_Click" Content="Guardar cambios" /></StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="HelpView" Visibility="Collapsed">
+                    <StackPanel Padding="24" Spacing="16">
+                        <StackPanel Spacing="4"><TextBlock Style="{StaticResource PulseDisplayTextStyle}" Text="Ayuda" /><TextBlock Style="{StaticResource PulseBodyTextStyle}" Foreground="{StaticResource PulseBrushTextSecondary}" Text="Guía de preparación, importación, cookies y solución de problemas." /></StackPanel>
+
+                        <Border Style="{StaticResource PulseCardStyle}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="1 · Preparar y descargar un set" />
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource PulseBodyTextStyle}" Text="Pega una URL en Cola y selecciona Agregar. Puedes registrar varias playlists, seleccionar cuáles identificar o usar Agregar todas a descarga. Cada playlist preparada aparece como un grupo desplegable. Después revisa las pistas, elige el formato y decide si deseas incrustar metadatos. Iniciar descarga, pausar y cancelar permanecen disponibles en la barra inferior." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PulseCardStyle}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="2 · SoundCloud y cookies" />
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource PulseBodyTextStyle}" Text="Set Snatcher primero muestra el nombre y la cantidad de canciones. Al confirmar, crea una fila por URL original de SoundCloud; yt-dlp resuelve el título definitivo al comenzar cada descarga. Las cookies se usan al analizar y en cada pista. Las solicitudes se procesan secuencialmente con pausas y reintentos para reducir errores 429." />
+                                <TextBlock Style="{StaticResource PulseBodyTextStyle}" FontWeight="SemiBold" Text="Cómo obtener cookies.txt" />
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource PulseBodyTextStyle}" Text="1. Instala Get cookies.txt LOCALLY desde la tienda oficial de tu navegador.&#x0a;2. Inicia sesión en soundcloud.com.&#x0a;3. Abre la extensión y selecciona el formato Netscape.&#x0a;4. Exporta las cookies de SoundCloud.&#x0a;5. En Configuración, selecciona el archivo o pega su contenido y guarda los cambios." />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="OpenChromiumCookieExtension_Click" Content="Chrome / Edge" />
+                                    <Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="OpenFirefoxCookieExtension_Click" Content="Firefox" />
+                                    <Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="OpenSettings_Click" Content="Abrir configuración" />
+                                </StackPanel>
+                                <InfoBar IsOpen="True" IsClosable="False" Severity="Warning" Message="El archivo contiene acceso a tu sesión. No lo compartas, publiques ni adjuntes a reportes." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PulseCardStyle}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="3 · Exportify y playlists de Spotify" />
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource PulseBodyTextStyle}" Text="Abre Exportify desde Importar CSV, exporta una playlist y regresa con el archivo. Set Snatcher valida título, artista, duración e ISRC. Únicamente este flujo busca coincidencias en YouTube Music; las URLs directas de SoundCloud nunca se redirigen allí." />
+                                <Button HorizontalAlignment="Left" Style="{StaticResource PulseSecondaryButtonStyle}" Click="OpenExportify_Click" Content="Abrir Exportify" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PulseCardStyle}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Style="{StaticResource PulseSubtitleTextStyle}" Text="4 · Solución de problemas" />
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource PulseBodyTextStyle}" Text="Cookies no válidas: vuelve a exportarlas en formato Netscape y guarda la configuración.&#x0a;Error 403: confirma que la sesión de SoundCloud siga activa.&#x0a;Error 429: Set Snatcher detendrá nuevas solicitudes y reintentará automáticamente con una espera progresiva.&#x0a;No disponible en tu región: la pista se omite y la sesión continúa; usa únicamente una fuente autorizada disponible en México.&#x0a;No se detectan pistas: comprueba yt-dlp y FFmpeg y busca actualizaciones desde Configuración." />
+                                <StackPanel Orientation="Horizontal" Spacing="8"><Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="OpenSettings_Click" Content="Comprobar herramientas" /><Button Style="{StaticResource PulseSecondaryButtonStyle}" Click="CopyDiagnostics_Click" Content="Copiar diagnóstico saneado" /></StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Page>

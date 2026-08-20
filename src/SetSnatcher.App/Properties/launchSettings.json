@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "SetSnatcher.App (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "SetSnatcher.App (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

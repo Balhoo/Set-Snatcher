@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Package Windows x64 build
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore and test
+        shell: pwsh
+        run: |
+          dotnet restore SetSnatcher.slnx
+          dotnet test SetSnatcher.slnx --configuration Release --no-restore
+
+      - name: Build application
+        shell: pwsh
+        run: dotnet build src/SetSnatcher.App/SetSnatcher.App.csproj --configuration Release --no-restore -p:Platform=x64
+
+      - name: Download runtime tools
+        shell: pwsh
+        run: .\scripts\setup-winui.ps1 -SkipVerification
+
+      - name: Assemble release archive
+        shell: pwsh
+        run: |
+          $framework = "net10.0-windows10.0.26100.0"
+          $source = "src/SetSnatcher.App/bin/x64/Release/$framework/win-x64"
+          $stage = "artifacts/Set-Snatcher"
+          New-Item -ItemType Directory -Path "$stage/app" -Force | Out-Null
+          Copy-Item -Path "$source/*" -Destination "$stage/app" -Recurse -Force
+          Copy-Item -Path "assets" -Destination "$stage/assets" -Recurse -Force
+          Copy-Item README.md, LICENSE, scripts/install-release.ps1 -Destination $stage -Force
+          Compress-Archive -Path "$stage/*" -DestinationPath "artifacts/Set-Snatcher-win-x64.zip" -CompressionLevel Optimal
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: artifacts/Set-Snatcher-win-x64.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true

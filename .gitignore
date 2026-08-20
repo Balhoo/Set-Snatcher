@@ -12,10 +12,15 @@ venv/
 build/
 dist/
 *.spec
+**/bin/
+**/obj/
+*.user
+*.suo
 
 # Downloaded tools (installed locally by scripts/setup.ps1)
 assets/yt-dlp.exe
 assets/ffmpeg/
+assets/deno.exe
 
 # User data and potentially sensitive files
 local-data/
@@ -27,6 +32,30 @@ logs/
 CSV Exports/
 *.log
 *.csv
+*.pfx
+*.cer
+*.snk
+
+# Downloaded media
+*.wav
+*.aiff
+*.aif
+*.flac
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.mp4
+*.webm
+*.part
+
+# Windows packaging outputs
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+AppPackages/
 
 # Editors and OS
 .vs/
